@@ -96,7 +96,7 @@ transformEntry (CPLongEntry i) = do
     let (high, low) = toJVMLong i
     lookupOrInsertMCP (LongInfo high low)
 transformEntry (CPDoubleEntry d) = do
-    let (high, low) = toJVMLong (round d)
+    let (high, low) = toJVMDouble d
     lookupOrInsertMCP (DoubleInfo high low)
 transformEntry (CPClassEntry name) = do
     let className = classInfoTypeDescriptor name
