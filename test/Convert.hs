@@ -3,8 +3,11 @@
 
 module Convert (spec) where
 
-import Data.Word (Word32)
+import Data.Bits (shiftR)
+import Data.Foldable (toList)
+import Data.Word (Word32, Word64)
 import Effectful
+import GHC.Float (castWord64ToDouble)
 import Hedgehog (MonadTest, evalEither, forAll, property, (===))
 import Test.Syd hiding (shouldContain)
 import Test.Syd.Hedgehog ()
@@ -54,6 +57,26 @@ spec = describe "test conversions" $ do
         bms === []
         indexOfInteger <- findCPIndex (\case StringInfo _ -> True; _ -> False) constants
         inst === Raw.LDC_W (fromIntegral indexOfInteger)
+
+    it "Loads any long with ldc2_w" $ property $ do
+        l <- forAll $ Gen.int64 Range.linearBounded
+        ([inst], ConstantPoolState constants _) <- runConv [LDC $ LDCLong l]
+        let bits = fromIntegral l :: Word64
+        toList constants === [LongInfo (fromIntegral (bits `shiftR` 32)) (fromIntegral bits), WidePadding 1]
+        inst === Raw.LDC2_W 1
+
+    it "Loads any double with ldc2_w, preserving its bits" $ property $ do
+        bits <- forAll $ Gen.word64 Range.linearBounded
+        ([inst], ConstantPoolState constants _) <- runConv [LDC $ LDCDouble (castWord64ToDouble bits)]
+        toList constants === [DoubleInfo (fromIntegral (bits `shiftR` 32)) (fromIntegral bits), WidePadding 1]
+        inst === Raw.LDC2_W 1
+
+    it "Gives long and double constants two constant pool slots each" $ property $ do
+        (insts, ConstantPoolState constants _) <-
+            runConv [LDC $ LDCLong 1, LDC $ LDCDouble 1.5, LDC $ LDCLong 1, LDC $ LDCString "x"]
+        insts === [Raw.LDC2_W 1, Raw.LDC2_W 3, Raw.LDC2_W 1, Raw.LDC_W 6]
+        toList constants
+            === [LongInfo 0 1, WidePadding 1, DoubleInfo 0x3FF80000 0, WidePadding 3, UTF8Info "x", StringInfo 5]
 
     it "Converts a simple indy instruction properly" $ property $ do
         ([inst], ConstantPoolState constants bms) <-

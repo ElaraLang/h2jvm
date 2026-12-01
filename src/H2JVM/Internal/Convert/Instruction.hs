@@ -238,17 +238,16 @@ convertInstruction (OffsetInstruction instOffset o) = Just <$> convertInstructio
     convertInstruction (Abs.InvokeSpecial c n m) = do
         idx <- findIndexOf (CPMethodRefEntry (MethodRef c n m))
         pure (Raw.InvokeSpecial idx)
-    convertInstruction (Abs.LDC ldc) = do
-        idx <-
-            findIndexOf
-                ( case ldc of
-                    LDCInt i -> CPIntegerEntry i
-                    LDCFloat f -> CPFloatEntry f
-                    LDCString s -> CPStringEntry s
-                    LDCClass c -> CPClassEntry c
-                )
-
-        pure (Raw.LDC_W idx) -- TODO: handle LDC vs LDC_W properly
+    convertInstruction (Abs.LDC ldc) = case ldc of
+        LDCInt i -> singleSlot (CPIntegerEntry i)
+        LDCFloat f -> singleSlot (CPFloatEntry f)
+        LDCString s -> singleSlot (CPStringEntry s)
+        LDCClass c -> singleSlot (CPClassEntry c)
+        LDCLong l -> twoSlot (CPLongEntry l)
+        LDCDouble d -> twoSlot (CPDoubleEntry d)
+      where
+        singleSlot = fmap Raw.LDC_W . findIndexOf -- TODO: handle LDC vs LDC_W properly
+        twoSlot = fmap Raw.LDC2_W . findIndexOf
 
     -- TODO: this should probably do a bounds check on the index
     convertInstruction (Abs.PutStatic c n t) = do

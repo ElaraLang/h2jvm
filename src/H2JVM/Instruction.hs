@@ -149,6 +149,10 @@ data LDCEntry
       LDCInt JVMInt
     | -- | Load a float constant.
       LDCFloat Float
+    | -- | Load a long constant.
+      LDCLong JVMLong
+    | -- | Load a double constant.
+      LDCDouble JVMDouble
     | -- | Load a string constant.
       LDCString Text
     | -- | Load a Class object.
@@ -158,6 +162,8 @@ data LDCEntry
 instance Pretty LDCEntry where
     pretty (LDCInt x) = pretty x
     pretty (LDCFloat x) = pretty x
+    pretty (LDCLong x) = pretty x
+    pretty (LDCDouble x) = pretty x
     pretty (LDCString x) = pretty x
     pretty (LDCClass x) = pretty x
 
@@ -165,6 +171,8 @@ instance Pretty LDCEntry where
 ldcEntryToFieldType :: LDCEntry -> FieldType
 ldcEntryToFieldType (LDCInt _) = PrimitiveFieldType JInt
 ldcEntryToFieldType (LDCFloat _) = PrimitiveFieldType JFloat
+ldcEntryToFieldType (LDCLong _) = PrimitiveFieldType JLong
+ldcEntryToFieldType (LDCDouble _) = PrimitiveFieldType JDouble
 ldcEntryToFieldType (LDCString _) = ObjectFieldType "java/lang/String"
 ldcEntryToFieldType (LDCClass (ClassInfoType x)) = ObjectFieldType x
 ldcEntryToFieldType (LDCClass (ArrayClassInfoType x)) = ArrayFieldType $ ldcEntryToFieldType $ LDCClass x

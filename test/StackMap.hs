@@ -44,6 +44,17 @@ spec = describe "StackMap Analysis Tests" $ do
 
                 maxStack === 3
                 maxLocals === 3 -- 2 slots for double param, 1 slot for int param
+        it "Counts long and double constants as 2 stack slots" $ do
+            let (_, _, code) = runPureEff $ runCodeBuilder $ do
+                    emit $ LDC (LDCLong 1)
+                    emit $ LDC (LDCDouble 1)
+                    emit Return
+
+            property $ do
+                let md = MethodDescriptor [] VoidReturn
+                (_, maxStack, _) <- evalEither $ calculateStackMapFrames jloName [MStatic] md code
+
+                maxStack === 4
         it "Detects peak stack size hidden in the middle of a basic block" $ do
             let (_, _, code) = runPureEff $ runCodeBuilder $ do
                     emit IConst1
