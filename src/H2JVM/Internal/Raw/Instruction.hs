@@ -45,7 +45,7 @@ data Instruction
     | DConst0
     | DConst1
     | DDiv
-    | DLoad
+    | DLoad U1
     | DLoad0
     | DLoad1
     | DLoad2
@@ -54,7 +54,7 @@ data Instruction
     | DNeg
     | DRem
     | DReturn
-    | DStore
+    | DStore U1
     | DStore0
     | DStore1
     | DStore2
@@ -177,7 +177,7 @@ data Instruction
     | LDC2_W ConstantPoolIndex
     | LDC_W ConstantPoolIndex
     | LDiv
-    | LLoad
+    | LLoad U1
     | LLoad0
     | LLoad1
     | LLoad2
@@ -190,7 +190,7 @@ data Instruction
     | LReturn
     | LShl
     | LShr
-    | LStore
+    | LStore U1
     | LStore0
     | LStore1
     | LStore2
@@ -255,7 +255,7 @@ putInstruction = \case
     DConst0 -> putWord8 MagicNumbers.instruction_dConst0
     DConst1 -> putWord8 MagicNumbers.instruction_dConst1
     DDiv -> putWord8 MagicNumbers.instruction_dDiv
-    DLoad -> putWord8 MagicNumbers.instruction_dLoad
+    DLoad n -> putWord8 MagicNumbers.instruction_dLoad *> putWord8 n
     DLoad0 -> putWord8 MagicNumbers.instruction_dLoad0
     DLoad1 -> putWord8 MagicNumbers.instruction_dLoad1
     DLoad2 -> putWord8 MagicNumbers.instruction_dLoad2
@@ -264,7 +264,7 @@ putInstruction = \case
     DNeg -> putWord8 MagicNumbers.instruction_dNeg
     DRem -> putWord8 MagicNumbers.instruction_dRem
     DReturn -> putWord8 MagicNumbers.instruction_dReturn
-    DStore -> putWord8 MagicNumbers.instruction_dStore
+    DStore n -> putWord8 MagicNumbers.instruction_dStore *> putWord8 n
     DStore0 -> putWord8 MagicNumbers.instruction_dStore0
     DStore1 -> putWord8 MagicNumbers.instruction_dStore1
     DStore2 -> putWord8 MagicNumbers.instruction_dStore2
@@ -383,7 +383,7 @@ putInstruction = \case
     LDC_W index -> putWord8 MagicNumbers.instruction_ldcW *> putWord16be index
     LDC2_W index -> putWord8 MagicNumbers.instruction_ldc2W *> putWord16be index
     LDiv -> putWord8 MagicNumbers.instruction_lDiv
-    LLoad -> putWord8 MagicNumbers.instruction_lLoad
+    LLoad n -> putWord8 MagicNumbers.instruction_lLoad *> putWord8 n
     LLoad0 -> putWord8 MagicNumbers.instruction_lLoad0
     LLoad1 -> putWord8 MagicNumbers.instruction_lLoad1
     LLoad2 -> putWord8 MagicNumbers.instruction_lLoad2
@@ -397,7 +397,7 @@ putInstruction = \case
     LShl -> putWord8 MagicNumbers.instruction_lShl
     LShr -> putWord8 MagicNumbers.instruction_lShr
     LSub -> putWord8 MagicNumbers.instruction_lSub
-    LStore -> putWord8 MagicNumbers.instruction_lStore
+    LStore n -> putWord8 MagicNumbers.instruction_lStore *> putWord8 n
     LStore0 -> putWord8 MagicNumbers.instruction_lStore0
     LStore1 -> putWord8 MagicNumbers.instruction_lStore1
     LStore2 -> putWord8 MagicNumbers.instruction_lStore2
