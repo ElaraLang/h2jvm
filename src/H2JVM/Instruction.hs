@@ -81,6 +81,19 @@ data Instruction' label
     | ISub
     | IMul
     | IDiv
+    | LAdd
+    | LSub
+    | LMul
+    | LDiv
+    | LRem
+    | LNeg
+    | LAnd
+    | LOr
+    | LXor
+    | LShl
+    | LShr
+    | LUShr
+    | LCmp
     deriving (Data, Eq, Functor, Generic, Ord, Show)
 
 -- | A condition of an if instruction.
@@ -138,6 +151,19 @@ instance Pretty label => Pretty (Instruction' label) where
     pretty ISub = "isub"
     pretty IMul = "imul"
     pretty IDiv = "idiv"
+    pretty LAdd = "ladd"
+    pretty LSub = "lsub"
+    pretty LMul = "lmul"
+    pretty LDiv = "ldiv"
+    pretty LRem = "lrem"
+    pretty LNeg = "lneg"
+    pretty LAnd = "land"
+    pretty LOr = "lor"
+    pretty LXor = "lxor"
+    pretty LShl = "lshl"
+    pretty LShr = "lshr"
+    pretty LUShr = "lushr"
+    pretty LCmp = "lcmp"
 
 -- | The jump target of an instruction, if it is a jump instruction.
 jumpTarget :: Instruction' label -> Maybe label

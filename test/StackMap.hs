@@ -109,6 +109,26 @@ spec = describe "StackMap Analysis Tests" $ do
                     maxStack === 4
                     maxLocals === 6
 
+            it "Types the results of long arithmetic, shifts and comparisons" $ do
+                let one = LDC (LDCLong 1)
+                    long = [LocalVariable (PrimitiveFieldType JVM.JLong), Uninitialised]
+                    int = [LocalVariable (PrimitiveFieldType JVM.JInt)]
+                    resultOf insts =
+                        analyseBlockDiff (Frame [] []) (BasicBlock 0 (insts <> [LStore 0]) Nothing Nothing)
+
+                property $ do
+                    for_ [LAdd, LSub, LMul, LDiv, LRem, LAnd, LOr, LXor] $ \op -> do
+                        result <- evalEither $ resultOf [one, one, op]
+                        result === Frame long []
+                    for_ [LShl, LShr, LUShr] $ \op -> do
+                        result <- evalEither $ resultOf [one, IConst1, op]
+                        result === Frame long []
+                    negated <- evalEither $ resultOf [one, LNeg]
+                    negated === Frame long []
+                    compared <- evalEither $ resultOf [one, one, LCmp]
+                    compared.locals === int
+                    compared.stack === []
+
             it "stores into the second slot of a wide local invalidate it" $ do
                 let block = BasicBlock 0 [IConst0, IStore 1] Nothing Nothing
 

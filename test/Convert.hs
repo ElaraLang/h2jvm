@@ -88,6 +88,29 @@ spec = describe "test conversions" $ do
         doubles
             === [Raw.DLoad0, Raw.DLoad 4, Raw.Wide1 24 256, Raw.DStore3, Raw.DStore 255, Raw.Wide1 57 256, Raw.DReturn]
 
+    it "Converts long arithmetic to single byte instructions" $ property $ do
+        let (l, _, _) = runPureEff $ runCodeBuilder newLabel
+        (insts, _) <-
+            runConv
+                [Goto l, LAdd, LSub, LMul, LDiv, LRem, LNeg, LAnd, LOr, LXor, LShl, LShr, LUShr, LCmp, Label l, Return]
+        NE.toList insts
+            === [ Raw.Goto 16
+                , Raw.LAdd
+                , Raw.LSub
+                , Raw.LMul
+                , Raw.LDiv
+                , Raw.LRem
+                , Raw.LNeg
+                , Raw.LAnd
+                , Raw.LOr
+                , Raw.LXor
+                , Raw.LShl
+                , Raw.LShr
+                , Raw.LUShr
+                , Raw.LCmp
+                , Raw.Return
+                ]
+
     it "Accounts for long and double instruction sizes in jump offsets" $ property $ do
         let (l, _, _) = runPureEff $ runCodeBuilder newLabel
         (insts, _) <-

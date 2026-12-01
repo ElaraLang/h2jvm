@@ -289,6 +289,26 @@ analyse = \case
     IDiv -> do
         pops 2
         pushes (PrimitiveFieldType JInt)
+    LAdd -> longBinOp
+    LSub -> longBinOp
+    LMul -> longBinOp
+    LDiv -> longBinOp
+    LRem -> longBinOp
+    LNeg -> replaceTop (PrimitiveFieldType JLong)
+    LAnd -> longBinOp
+    LOr -> longBinOp
+    LXor -> longBinOp
+    LShl -> longBinOp
+    LShr -> longBinOp
+    LUShr -> longBinOp
+    LCmp -> do
+        pops 2
+        pushes (PrimitiveFieldType JInt)
+  where
+    longBinOp :: Analyser
+    longBinOp = do
+        pops 2
+        pushes (PrimitiveFieldType JLong)
 
 -- | Compute the delta between two frames to produce a StackMapFrame
 diffFrames :: Frame -> Frame -> Label -> StackMapFrame
