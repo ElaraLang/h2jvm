@@ -295,14 +295,16 @@ diffFrames (Frame locals1 _stack1) (Frame locals2 stack2) label
          in AppendFrame (map lvToVerificationTypeInfo (filterImplicitTops difference)) label
     | null stack2
         && locals2 `isPrefixOf` locals1
-        && let diff = length (filterImplicitTops locals1) - length (filterImplicitTops locals2)
-            in diff > 0 && diff <= 3 =
-        ChopFrame (unsafeInto $ length locals1 - length locals2) label
+        && chopped > 0
+        && chopped <= 3 =
+        ChopFrame (unsafeInto chopped) label
     | otherwise =
         FullFrame
             (map lvToVerificationTypeInfo (filterImplicitTops locals2))
             (map seToVerificationTypeInfo stack2)
             label
+  where
+    chopped = length (filterImplicitTops locals1) - length (filterImplicitTops locals2)
 
 -- | Convert a local variable to its JVM verification type info representation.
 lvToVerificationTypeInfo :: LocalVariable -> VerificationTypeInfo

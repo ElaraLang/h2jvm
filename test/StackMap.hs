@@ -8,6 +8,7 @@ import Test.Syd.Hedgehog ()
 import H2JVM.Analyse.StackMap
 import H2JVM.Builder.Code
 import H2JVM.ClassFile.AccessFlags (MethodAccessFlag (..))
+import H2JVM.ClassFile.Method (StackMapFrame (..))
 import H2JVM.Descriptor
 import H2JVM.Instruction
 import H2JVM.Internal.Convert
@@ -88,6 +89,14 @@ spec = describe "StackMap Analysis Tests" $ do
                 maxLocals === 2
 
         describe "Wide Type Memory Layout Checks" $ do
+            it "Counts a chopped wide local once" $ do
+                let (l, _, _) = runPureEff $ runCodeBuilder newLabel
+                let int = LocalVariable (PrimitiveFieldType JInt)
+                    long = LocalVariable (PrimitiveFieldType JVM.JLong)
+
+                property $
+                    diffFrames (Frame [int, long, Uninitialised] []) (Frame [int] []) l === ChopFrame 1 l
+
             it "topFrame explicitly pads Wide method arguments with Uninitialised slots" $ do
                 property $ do
                     let md = MethodDescriptor [PrimitiveFieldType JDouble, PrimitiveFieldType JInt] VoidReturn
