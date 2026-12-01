@@ -26,6 +26,13 @@ data ConstantPoolInfo
     | FloatInfo {bytes :: U4}
     | LongInfo {highBytes :: U4, lowBytes :: U4}
     | DoubleInfo {highBytes :: U4, lowBytes :: U4}
+    | {- | The unusable slot following a 'LongInfo' or 'DoubleInfo'.
+        Serialised to 0-bytes.
+      -}
+      WidePadding
+        { paddedIndex :: U2
+        -- ^ The index of the 'LongInfo' or 'DoubleInfo' so different paddings aren't considered '==' or merged by IndexedMap
+        }
     | NameAndTypeInfo {nameIndex :: U2, descriptorIndex :: U2}
     | UTF8Info {utfBytes :: ByteString}
     | MethodHandleInfo {referenceKind :: U1, referenceIndex :: U2}
@@ -66,6 +73,7 @@ instance WriteBinary ConstantPoolInfo where
         putWord8 MagicNumbers.constant_Double
         putWord32be highBytes
         putWord32be lowBytes
+    writeBinary (WidePadding{}) = pure ()
     writeBinary (NameAndTypeInfo{..}) = do
         putWord8 MagicNumbers.constant_NameAndType
         putWord16be nameIndex

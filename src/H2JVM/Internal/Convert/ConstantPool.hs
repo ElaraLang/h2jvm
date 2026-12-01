@@ -6,7 +6,8 @@ This uses the 'H2JVM.Internal.IndexedMap.IndexedMap' type to keep the constant p
 -}
 module H2JVM.Internal.Convert.ConstantPool (ConstantPoolEff, ConstantPoolEffs, ConstantPoolState (..), runConstantPool, runConstantPoolWith, runConstantPoolWithPure, findIndexOf) where
 
-import Control.Monad ((>=>))
+import Control.Monad (void, when, (>=>))
+import Data.Maybe (isNothing)
 import Data.Text.Encoding
 import Data.Word (Word32)
 import Effectful
@@ -77,6 +78,16 @@ lookupOrInsertMOver cpInfo getter setter = do
 lookupOrInsertMCP :: ConstantPoolEff r => ConstantPoolInfo -> Eff r Word32
 lookupOrInsertMCP cpInfo = lookupOrInsertMOver cpInfo (.constantPool) (\s x -> s{constantPool = x})
 
+{- | Like 'lookupOrInsertMCP', but for wide entries that take up two indices,
+inserting the new entry followed by a 'WidePadding' to occupy the next slot.
+-}
+lookupOrInsertWide :: ConstantPoolEff r => ConstantPoolInfo -> Eff r Word32
+lookupOrInsertWide cpInfo = do
+    isNew <- gets @ConstantPoolState (isNothing . IM.lookupIndex cpInfo . (.constantPool))
+    i <- lookupOrInsertMCP cpInfo
+    when isNew $ void $ lookupOrInsertMCP (WidePadding $ unsafeInto i)
+    pure i
+
 -- | Insert or lookup a value within the 'bootstrapMethods' field of 'ConstantPoolState'.
 lookupOrInsertMBM :: ConstantPoolEff r => Raw.BootstrapMethod -> Eff r Word32
 lookupOrInsertMBM bmInfo = lookupOrInsertMOver bmInfo (.bootstrapMethods) (\s x -> s{bootstrapMethods = x})
@@ -94,10 +105,10 @@ transformEntry (CPStringEntry msg) = do
     lookupOrInsertMCP (StringInfo $ unsafeInto i)
 transformEntry (CPLongEntry i) = do
     let (high, low) = toJVMLong i
-    lookupOrInsertMCP (LongInfo high low)
+    lookupOrInsertWide (LongInfo high low)
 transformEntry (CPDoubleEntry d) = do
     let (high, low) = toJVMDouble d
-    lookupOrInsertMCP (DoubleInfo high low)
+    lookupOrInsertWide (DoubleInfo high low)
 transformEntry (CPClassEntry name) = do
     let className = classInfoTypeDescriptor name
     nameIndex <- transformEntry (CPUTF8Entry className)
