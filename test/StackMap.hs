@@ -92,6 +92,23 @@ spec = describe "StackMap Analysis Tests" $ do
                 maxLocals === 2
 
         describe "Wide Type Memory Layout Checks" $ do
+            it "Counts long and double locals as 2 slots" $ do
+                let (_, _, code) = runPureEff $ runCodeBuilder $ do
+                        emit $ LDC (LDCLong 1)
+                        emit $ LStore 0
+                        emit $ LDC (LDCDouble 1)
+                        emit $ DStore 4
+                        emit $ LLoad 0
+                        emit $ DLoad 4
+                        emit Return
+
+                property $ do
+                    let md = MethodDescriptor [] VoidReturn
+                    (_, maxStack, maxLocals) <- evalEither $ calculateStackMapFrames jloName [MStatic] md code
+
+                    maxStack === 4
+                    maxLocals === 6
+
             it "stores into the second slot of a wide local invalidate it" $ do
                 let block = BasicBlock 0 [IConst0, IStore 1] Nothing Nothing
 
@@ -110,8 +127,8 @@ spec = describe "StackMap Analysis Tests" $ do
                 property $
                     diffFrames (Frame [int, long, Uninitialised] []) (Frame [int] []) l === ChopFrame 1 l
 
-            it "Does not fall through ireturn" $
-                for_ [IReturn] $ \ret -> do
+            it "Does not fall through ireturn, lreturn or dreturn" $
+                for_ [IReturn, LReturn, DReturn] $ \ret -> do
                     let (l, _, code) = runPureEff $ runCodeBuilder $ do
                             l <- newLabel
                             emit IConst0

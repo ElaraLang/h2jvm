@@ -156,6 +156,8 @@ splitOnLabels xs = go xs [] Nothing
     isBranchInstruction (Goto _) = True
     isBranchInstruction AReturn = True
     isBranchInstruction IReturn = True
+    isBranchInstruction LReturn = True
+    isBranchInstruction DReturn = True
     isBranchInstruction Return = True
     isBranchInstruction _ = False
 
@@ -224,8 +226,14 @@ analyse = \case
     inst@(ILoad i) -> loads inst i
     inst@(AStore i) -> stores inst (into i)
     inst@(IStore i) -> stores inst (into i)
+    inst@(LLoad i) -> loads inst i
+    inst@(DLoad i) -> loads inst i
+    inst@(LStore i) -> stores inst (into i)
+    inst@(DStore i) -> stores inst (into i)
     AReturn -> pops 1
     IReturn -> pops 1
+    LReturn -> pops 1
+    DReturn -> pops 1
     AConstNull -> pushesEntry StackEntryNull
     Return -> pure ()
     LDC t -> pushes (ldcEntryToFieldType t)
@@ -382,6 +390,8 @@ getSuccessors labelToBlock blockIdx block =
     isTerminator (Just (Goto _)) = True
     isTerminator (Just AReturn) = True
     isTerminator (Just IReturn) = True
+    isTerminator (Just LReturn) = True
+    isTerminator (Just DReturn) = True
     isTerminator (Just Return) = True
     isTerminator _ = False
 

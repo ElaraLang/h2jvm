@@ -78,6 +78,34 @@ spec = describe "test conversions" $ do
         toList constants
             === [LongInfo 0 1, WidePadding 1, DoubleInfo 0x3FF80000 0, WidePadding 3, UTF8Info "x", StringInfo 5]
 
+    it "Picks the shortest encoding for long and double loads, stores and returns" $ property $ do
+        (insts, _) <-
+            runConv [LLoad 3, LLoad 4, LLoad 256, LStore 0, LStore 255, LStore 256, LReturn]
+        insts
+            === [Raw.LLoad3, Raw.LLoad 4, Raw.Wide1 22 256, Raw.LStore0, Raw.LStore 255, Raw.Wide1 55 256, Raw.LReturn]
+        (doubles, _) <-
+            runConv [DLoad 0, DLoad 4, DLoad 256, DStore 3, DStore 255, DStore 256, DReturn]
+        doubles
+            === [Raw.DLoad0, Raw.DLoad 4, Raw.Wide1 24 256, Raw.DStore3, Raw.DStore 255, Raw.Wide1 57 256, Raw.DReturn]
+
+    it "Accounts for long and double instruction sizes in jump offsets" $ property $ do
+        let (l, _, _) = runPureEff $ runCodeBuilder newLabel
+        (insts, _) <-
+            runConv
+                [ Goto l
+                , LLoad 0
+                , LStore 4
+                , LStore 256
+                , DLoad 0
+                , DStore 4
+                , DLoad 256
+                , LReturn
+                , DReturn
+                , Label l
+                , Return
+                ]
+        NE.head insts === Raw.Goto 19
+
     it "Converts a simple indy instruction properly" $ property $ do
         ([inst], ConstantPoolState constants bms) <-
             runConv

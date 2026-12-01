@@ -70,6 +70,22 @@ instructionSize (Abs.IStore n)
     | n <= 3 = 1
     | n <= 255 = 2
     | otherwise = 4
+instructionSize (Abs.LLoad n)
+    | n <= 3 = 1
+    | n <= 255 = 2
+    | otherwise = 4
+instructionSize (Abs.LStore n)
+    | n <= 3 = 1
+    | n <= 255 = 2
+    | otherwise = 4
+instructionSize (Abs.DLoad n)
+    | n <= 3 = 1
+    | n <= 255 = 2
+    | otherwise = 4
+instructionSize (Abs.DStore n)
+    | n <= 3 = 1
+    | n <= 255 = 2
+    | otherwise = 4
 instructionSize Abs.AReturn = 1
 instructionSize Abs.ArrayLength = 1
 instructionSize Abs.AConstNull = 1
@@ -91,6 +107,8 @@ instructionSize (Abs.PutField{}) = 3
 instructionSize (Abs.CheckCast _) = 3
 instructionSize Abs.Return = 1
 instructionSize Abs.IReturn = 1
+instructionSize Abs.LReturn = 1
+instructionSize Abs.DReturn = 1
 instructionSize Abs.IConst0 = 1
 instructionSize Abs.IConst1 = 1
 instructionSize Abs.Dup = 1
@@ -219,6 +237,34 @@ convertInstruction (OffsetInstruction instOffset o) = Just <$> convertInstructio
     convertInstruction (Abs.IStore idx)
         | Right i <- tryInto @U1 idx = pure (Raw.IStore i)
         | otherwise = pure (Raw.Wide1 MagicNumbers.instruction_iStore idx)
+    convertInstruction (Abs.LLoad 0) = pure Raw.LLoad0
+    convertInstruction (Abs.LLoad 1) = pure Raw.LLoad1
+    convertInstruction (Abs.LLoad 2) = pure Raw.LLoad2
+    convertInstruction (Abs.LLoad 3) = pure Raw.LLoad3
+    convertInstruction (Abs.LLoad idx)
+        | Right i <- tryInto @U1 idx = pure (Raw.LLoad i)
+        | otherwise = pure (Raw.Wide1 MagicNumbers.instruction_lLoad idx)
+    convertInstruction (Abs.LStore 0) = pure Raw.LStore0
+    convertInstruction (Abs.LStore 1) = pure Raw.LStore1
+    convertInstruction (Abs.LStore 2) = pure Raw.LStore2
+    convertInstruction (Abs.LStore 3) = pure Raw.LStore3
+    convertInstruction (Abs.LStore idx)
+        | Right i <- tryInto @U1 idx = pure (Raw.LStore i)
+        | otherwise = pure (Raw.Wide1 MagicNumbers.instruction_lStore idx)
+    convertInstruction (Abs.DLoad 0) = pure Raw.DLoad0
+    convertInstruction (Abs.DLoad 1) = pure Raw.DLoad1
+    convertInstruction (Abs.DLoad 2) = pure Raw.DLoad2
+    convertInstruction (Abs.DLoad 3) = pure Raw.DLoad3
+    convertInstruction (Abs.DLoad idx)
+        | Right i <- tryInto @U1 idx = pure (Raw.DLoad i)
+        | otherwise = pure (Raw.Wide1 MagicNumbers.instruction_dLoad idx)
+    convertInstruction (Abs.DStore 0) = pure Raw.DStore0
+    convertInstruction (Abs.DStore 1) = pure Raw.DStore1
+    convertInstruction (Abs.DStore 2) = pure Raw.DStore2
+    convertInstruction (Abs.DStore 3) = pure Raw.DStore3
+    convertInstruction (Abs.DStore idx)
+        | Right i <- tryInto @U1 idx = pure (Raw.DStore i)
+        | otherwise = pure (Raw.Wide1 MagicNumbers.instruction_dStore idx)
     convertInstruction Abs.ArrayLength = pure Raw.ArrayLength
     convertInstruction Abs.AALoad = pure Raw.AALoad
     convertInstruction Abs.AConstNull = pure Raw.AConstNull
@@ -265,6 +311,8 @@ convertInstruction (OffsetInstruction instOffset o) = Just <$> convertInstructio
     convertInstruction Abs.AReturn = pure Raw.AReturn
     convertInstruction Abs.Return = pure Raw.Return
     convertInstruction Abs.IReturn = pure Raw.IReturn
+    convertInstruction Abs.LReturn = pure Raw.LReturn
+    convertInstruction Abs.DReturn = pure Raw.DReturn
     convertInstruction Abs.IConst0 = pure Raw.IConst0
     convertInstruction Abs.IConst1 = pure Raw.IConst1
     convertInstruction Abs.Dup = pure Raw.Dup

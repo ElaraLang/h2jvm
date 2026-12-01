@@ -54,6 +54,10 @@ data Instruction' label
     | IOr
     | ILoad U2
     | IStore U2
+    | LLoad U2
+    | LStore U2
+    | DLoad U2
+    | DStore U2
     | Label label
     | LDC LDCEntry
     | PutStatic ClassInfoType Text FieldType
@@ -64,6 +68,8 @@ data Instruction' label
     | CheckCast ClassInfoType
     | Return
     | IReturn
+    | LReturn
+    | DReturn
     | IConst0
     | IConst1
     | New ClassInfoType
@@ -108,6 +114,10 @@ instance Pretty label => Pretty (Instruction' label) where
     pretty IOr = "ior"
     pretty (ILoad x) = "iload" <+> pretty x
     pretty (IStore x) = "istore" <+> pretty x
+    pretty (LLoad x) = "lload" <+> pretty x
+    pretty (LStore x) = "lstore" <+> pretty x
+    pretty (DLoad x) = "dload" <+> pretty x
+    pretty (DStore x) = "dstore" <+> pretty x
     pretty (Label l) = ":" <> pretty l
     pretty (LDC x) = "ldc" <+> pretty x
     pretty (PutStatic c n t) = "putstatic" <+> pretty c <> "." <> pretty n <+> pretty t
@@ -118,6 +128,8 @@ instance Pretty label => Pretty (Instruction' label) where
     pretty (CheckCast c) = "checkcast" <+> pretty c
     pretty Return = "return"
     pretty IReturn = "ireturn"
+    pretty LReturn = "lreturn"
+    pretty DReturn = "dreturn"
     pretty IConst0 = "iconst_0"
     pretty IConst1 = "iconst_1"
     pretty (New c) = "new" <+> pretty c
