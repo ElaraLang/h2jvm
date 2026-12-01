@@ -155,6 +155,7 @@ splitOnLabels xs = go xs [] Nothing
     isBranchInstruction (IfICmp _) = True
     isBranchInstruction (Goto _) = True
     isBranchInstruction AReturn = True
+    isBranchInstruction IReturn = True
     isBranchInstruction Return = True
     isBranchInstruction _ = False
 
@@ -380,6 +381,7 @@ getSuccessors labelToBlock blockIdx block =
   where
     isTerminator (Just (Goto _)) = True
     isTerminator (Just AReturn) = True
+    isTerminator (Just IReturn) = True
     isTerminator (Just Return) = True
     isTerminator _ = False
 

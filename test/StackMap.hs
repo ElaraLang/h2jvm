@@ -1,5 +1,8 @@
+{-# LANGUAGE LambdaCase #-}
+
 module StackMap where
 
+import Data.Foldable (for_)
 import Effectful
 import Hedgehog (evalEither, property, (===))
 import Test.Syd
@@ -106,6 +109,26 @@ spec = describe "StackMap Analysis Tests" $ do
 
                 property $
                     diffFrames (Frame [int, long, Uninitialised] []) (Frame [int] []) l === ChopFrame 1 l
+
+            it "Does not fall through ireturn" $
+                for_ [IReturn] $ \ret -> do
+                    let (l, _, code) = runPureEff $ runCodeBuilder $ do
+                            l <- newLabel
+                            emit IConst0
+                            emit $ If (IfEq l)
+                            emit IConst0
+                            emit $ IStore 0
+                            emit IConst0
+                            emit ret
+                            emit $ Label l
+                            emit Return
+                            pure l
+                    let md = MethodDescriptor [] VoidReturn
+
+                    fmap (\(frames, _, _) -> frames) (calculateStackMapFrames jloName [MStatic] md code)
+                        `shouldSatisfy` \case
+                            Right frames -> frames == [SameFrame l]
+                            Left _ -> False
 
             it "topFrame explicitly pads Wide method arguments with Uninitialised slots" $ do
                 property $ do
