@@ -537,7 +537,7 @@ stores inst i = do
         [] -> throwError $ StackUnderflow inst
         (top : rest) -> do
             let lv = stackEntryToLV top
-            let locals' = replaceAtOrGrow i lv f.locals
+            let locals' = replaceAtOrGrow i lv (invalidateWideBefore i f.locals)
             let finalLocals = case lv of
                     LocalVariable (PrimitiveFieldType JDouble) -> replaceAtOrGrow (i + 1) Uninitialised locals'
                     LocalVariable (PrimitiveFieldType JLong) -> replaceAtOrGrow (i + 1) Uninitialised locals'
@@ -547,6 +547,18 @@ stores inst i = do
                     { locals = finalLocals
                     , stack = rest
                     }
+
+{- | Replace a wide local that occurs directly before the given 'i' with 'Uninitialised'.
+This means that overwriting the second slot of a wide local makes the whole value unusable
+>>> invalidateWideBefore 1 [LocalVariable (PrimitiveFieldType JDouble), Uninitialised]
+[Uninitialised,Uninitialised]
+>>> invalidateWideBefore 0 [LocalVariable (PrimitiveFieldType JDouble), Uninitialised]
+[LocalVariable (PrimitiveFieldType JDouble),Uninitialised]
+-}
+invalidateWideBefore :: Int -> [LocalVariable] -> [LocalVariable]
+invalidateWideBefore i locals = case drop (i - 1) locals of
+    previous : _ | i > 0, lvSlotSize previous == 2 -> replaceAt (i - 1) Uninitialised locals
+    _ -> locals
 
 -- | How many stack slots does a given 'FieldType' take up?
 fieldTypeSlotSize :: FieldType -> Int

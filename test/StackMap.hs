@@ -89,6 +89,16 @@ spec = describe "StackMap Analysis Tests" $ do
                 maxLocals === 2
 
         describe "Wide Type Memory Layout Checks" $ do
+            it "stores into the second slot of a wide local invalidate it" $ do
+                let block = BasicBlock 0 [IConst0, IStore 1] Nothing Nothing
+
+                property $ do
+                    let top = Frame{locals = [LocalVariable (PrimitiveFieldType JVM.JLong), Uninitialised], stack = []}
+
+                    resultingFrame <- evalEither $ analyseBlockDiff top block
+
+                    resultingFrame.locals === [Uninitialised, LocalVariable (PrimitiveFieldType JInt)]
+
             it "Counts a chopped wide local once" $ do
                 let (l, _, _) = runPureEff $ runCodeBuilder newLabel
                 let int = LocalVariable (PrimitiveFieldType JInt)
